@@ -108,9 +108,10 @@ module.exports = async function handler(req, res) {
       const registrationItem = {
         number,
         lang: "pl",
-        auto_detection: true
+        auto_detection: true,
+        // Bias carrier detection to shipments originating in China.
+        origin_country: "CN"
       };
-      if (body.fromChina === true) registrationItem.origin_country = "CN";
 
       const registration = await apiPost("register", [registrationItem]);
       const registered = registration.data?.accepted?.[0];
@@ -164,13 +165,31 @@ module.exports = async function handler(req, res) {
     }
 
     const trackInfo = accepted.track_info || {};
-    const providers = trackInfo.tracking?.providers || [];
+    const allProviders = trackInfo.tracking?.providers || [];
+    // Only expose carriers whose provider country is China (CN).
+    const chineseProviders = allProviders.filter(item =>
+      String(item.provider?.country || "").toUpperCase() === "CN"
+    );
+
+    if (!chineseProviders.length) {
+      return res.status(422).json({
+        ok: false,
+        providerCode: null,
+        message: "17TRACK nie znalazł chińskiego przewoźnika dla tego numeru. Tracker pokazuje wyłącznie firmy przewozowe z Chin."
+      });
+    }
+
+    trackInfo.tracking = {
+      ...(trackInfo.tracking || {}),
+      providers: chineseProviders
+    };
+
     return res.status(200).json({
       ok: true,
       number: accepted.number || number,
       carrier: accepted.carrier || null,
       trackInfo,
-      providers
+      providers: chineseProviders
     });
   } catch (error) {
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
