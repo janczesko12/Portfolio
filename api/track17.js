@@ -8,10 +8,10 @@ module.exports = async function handler(req, res) {
   }
 
   const token = process.env.TRACK17_API_KEY;
-  if (!token) {
+  if (!token || !token.trim()) {
     return res.status(503).json({
       ok: false,
-      message: "Tracker jest już podłączony do strony, ale brakuje klucza API. Dodaj TRACK17_API_KEY w ustawieniach projektu Vercel."
+      message: "Brakuje klucza API TRACK17_API_KEY w środowisku Production Vercel."
     });
   }
 
@@ -28,48 +28,104 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const requestItem = {
-    number,
-    cacheLevel: 0
-  };
+  const requestItem = { number, cacheLevel: 0 };
   if (body.fromChina === true) requestItem.origin_country = "CN";
+
+  const explainProviderError = (code, message) => {
+    const known = {
+      "-18010001": "17TRACK odrzucił zapytanie: adres IP serwera nie znajduje się na białej liście.",
+      "-18010002": "17TRACK odrzucił klucz API. Sprawdź, czy w Vercel zapisano aktualny klucz z panelu 17TRACK.",
+      "-18010003": "Wewnętrzny błąd 17TRACK. Spróbuj ponownie później.",
+      "-18010004": "Konto 17TRACK jest wyłączone.",
+      "-18010005": "Konto nie ma uprawnień do tego zapytania API.",
+      "-18010013": "17TRACK uznał wysłane dane za nieprawidłowe.",
+      "-18010022": "Przewoźnik wymaga dodatkowych danych do śledzenia przesyłki.",
+      "-18019815": "Przewoźnik nie odpowiedział w wymaganym czasie.",
+      "-18019816": "Interfejs przewoźnika zwrócił błąd.",
+      "-18019818": "Ten przewoźnik nie obsługuje zapytania w trybie śledzenia na żywo.",
+      "-18019903": "17TRACK nie potrafi automatycznie rozpoznać przewoźnika dla tego numeru.",
+      "-18019908": "Wyczerpano limit zapytań API 17TRACK.",
+      "-18019909": "Na ten moment brak informacji o przesyłce."
+    };
+    return known[String(code)] || message || "17TRACK zwrócił błąd, którego nie udało się rozpoznać.";
+  };
 
   try {
     const upstream = await fetch("https://api.17track.net/track/v2.4/getRealTimeTrackInfo", {
       method: "POST",
       headers: {
-        "17token": token,
+        "17token": token.trim(),
         "Content-Type": "application/json"
       },
       body: JSON.stringify([requestItem]),
       signal: AbortSignal.timeout(34000)
     });
 
-    const result = await upstream.json().catch(() => null);
+    const raw = await upstream.text();
+    let result = null;
+    try { result = JSON.parse(raw); } catch {}
+
     if (!upstream.ok) {
-      if (upstream.status === 429) {
-        return res.status(429).json({ ok: false, message: "17TRACK chwilowo ogranicza liczbę zapytań. Spróbuj za moment." });
-      }
-      if (upstream.status === 401) {
-        return res.status(502).json({ ok: false, message: "17TRACK odrzucił klucz API. Sprawdź wartość TRACK17_API_KEY w Vercel." });
-      }
-      return res.status(502).json({ ok: false, message: "Usługa 17TRACK chwilowo nie odpowiedziała poprawnie." });
+      const providerError = result?.data?.errors?.[0] || result?.errors?.[0] || {};
+      const providerCode = providerError.code ?? result?.code ?? upstream.status;
+      const providerMessage = explainProviderError(providerCode, providerError.message || result?.message);
+      console.error("[track17] upstream HTTP error", {
+        status: upstream.status,
+        providerCode,
+        providerMessage,
+        responsePreview: raw.slice(0, 500)
+      });
+      return res.status(502).json({
+        ok: false,
+        providerCode,
+        message: upstream.status === 401
+          ? providerMessage
+          : `Błąd połączenia z 17TRACK (HTTP ${upstream.status}): ${providerMessage}`
+      });
     }
 
-    if (!result || result.code !== 0) {
-      return res.status(502).json({ ok: false, message: "17TRACK zwrócił nieprawidłową odpowiedź." });
+    if (!result || typeof result !== "object") {
+      console.error("[track17] invalid JSON response", { responsePreview: raw.slice(0, 500) });
+      return res.status(502).json({
+        ok: false,
+        message: "17TRACK zwrócił odpowiedź, której nie udało się odczytać (nieprawidłowy JSON)."
+      });
+    }
+
+    if (result.code !== 0) {
+      const providerError = result.data?.errors?.[0] || {};
+      const providerCode = providerError.code ?? result.code;
+      const providerMessage = explainProviderError(providerCode, providerError.message || result.message);
+      console.error("[track17] API-level error", { providerCode, providerMessage });
+      return res.status(502).json({
+        ok: false,
+        providerCode,
+        message: `Błąd API 17TRACK (${providerCode}): ${providerMessage}`
+      });
+    }
+
+    const globalError = result.data?.errors?.[0];
+    if (globalError) {
+      const providerCode = globalError.code;
+      const providerMessage = explainProviderError(providerCode, globalError.message);
+      console.error("[track17] response data error", { providerCode, providerMessage });
+      return res.status(502).json({
+        ok: false,
+        providerCode,
+        message: `Błąd API 17TRACK (${providerCode}): ${providerMessage}`
+      });
     }
 
     const accepted = result.data?.accepted?.[0];
     if (!accepted) {
       const rejected = result.data?.rejected?.[0];
-      const providerMessage = rejected?.error?.message || "";
-      const notDetected = rejected?.error?.code === -18019903;
+      const providerCode = rejected?.error?.code ?? null;
+      const providerMessage = explainProviderError(providerCode, rejected?.error?.message);
+      console.info("[track17] tracking number rejected", { number, providerCode, providerMessage });
       return res.status(422).json({
         ok: false,
-        message: notDetected
-          ? "17TRACK nie rozpoznał przewoźnika dla tego numeru. Sprawdź, czy numer jest poprawny, albo spróbuj ponownie później."
-          : providerMessage || "Nie znaleziono danych dla tej przesyłki."
+        providerCode,
+        message: providerMessage
       });
     }
 
@@ -83,11 +139,15 @@ module.exports = async function handler(req, res) {
     });
   } catch (error) {
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+    console.error("[track17] request failed", {
+      name: error?.name || "Error",
+      message: error?.message || "Unknown error"
+    });
     return res.status(timedOut ? 504 : 502).json({
       ok: false,
       message: timedOut
-        ? "Odpowiedź przewoźnika trwa zbyt długo. Spróbuj ponownie za chwilę."
-        : "Nie udało się połączyć z 17TRACK. Spróbuj ponownie."
+        ? "Odpowiedź 17TRACK trwa zbyt długo. Spróbuj ponownie za chwilę."
+        : "Nie udało się połączyć z 17TRACK. Sprawdź logi funkcji Vercel."
     });
   }
 };
