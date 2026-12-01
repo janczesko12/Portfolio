@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c12">
+  <meta name="description" content="Śledź przesyłki z Chin i całego świata. Automatyczne rozpoznawanie przewoźnika dzięki 17TRACK.">
+  <title>Śledzenie paczek — NOVYDEV</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tracking.css?v=1">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="track-header">
+    <a class="brand" href="/" aria-label="NOVYDEV — strona główna">
+      <span class="brand-mark">N</span><span>NOVYDEV</span>
+    </a>
+    <nav aria-label="Nawigacja">
+      <a href="/">Portfolio</a>
+      <a href="/#projects">Projekty</a>
+      <a class="active" href="/tracking" aria-current="page">Śledzenie paczek</a>
+      <a href="https://github.com/janczesko12" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+    </nav>
+    <div class="header-status"><i></i> NOVY TOOLS <span>01</span></div>
+  </header>
+
+  <main class="track-main">
+    <section class="track-hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> NOVYDEV / PACKAGE INTELLIGENCE</p>
+        <h1>Twoja paczka.<br><em>Pełna kontrola.</em></h1>
+        <p class="hero-description">Wpisz numer przesyłki i sprawdź jej drogę z Chin do Polski. System sam spróbuje rozpoznać przewoźnika — bez zgadywania, którą firmę wybrać.</p>
+        <div class="hero-points">
+          <span><i>✓</i> Automatyczne wykrywanie</span>
+          <span><i>✓</i> Historia zdarzeń</span>
+          <span><i>✓</i> Jedno miejsce dla wielu firm</span>
+        </div>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="orbit-ring orbit-ring-a"></div>
+        <div class="orbit-ring orbit-ring-b"></div>
+        <div class="orbit-center">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="m8 20 24-12 24 12v25L32 57 8 45V20Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="m8 20 24 13 24-13M32 33v24M20 14l24 13" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="m25 37 5 5 10-12" stroke="#baff66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="orbit-label orbit-label-top">TRACK / 17</span>
+        <span class="orbit-label orbit-label-bottom">GLOBAL NETWORK</span>
+        <span class="orbit-dot"></span>
+      </div>
+    </section>
+
+    <section class="search-panel" aria-labelledby="search-title">
+      <div class="panel-topline"><span>01 / TRACKING SEARCH</span><span class="live-label"><i></i> SYSTEM READY</span></div>
+      <div class="search-heading">
+        <div><p class="mini-kicker">ZACZNIJ OD NUMERU</p><h2 id="search-title">Gdzie jest Twoja przesyłka?</h2></div>
+        <span class="search-index">N° 001</span>
+      </div>
+      <form id="tracking-form" novalidate>
+        <label class="sr-only" for="tracking-number">Numer przesyłki</label>
+        <div class="tracking-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="tracking-number" name="number" type="text" placeholder="Wpisz numer, np. CT772156602DE" maxlength="50" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button id="tracking-submit" type="submit"><span>Sprawdź paczkę</span><b>↗</b></button>
+        </div>
+        <div class="input-under">
+          <span>5–50 znaków · litery, cyfry i myślniki</span>
+          <button id="use-example" type="button">Wstaw przykładowy numer</button>
+        </div>
+        <div class="search-options">
+          <label class="origin-option"><input id="origin-china" type="checkbox" checked><span class="custom-check">✓</span><span>Paczka wysłana z Chin</span></label>
+          <span class="provider-note"><span class="provider-mark">17</span> Powered by 17TRACK</span>
+        </div>
+      </form>
+      <p class="quota-note">Tryb standardowy · odświeżenie zużywa 1 kredyt API 17TRACK. Nie uruchamiamy kosztownego trybu Instant.</p>
+      <p id="tracking-message" class="tracking-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="tracking-result" class="tracking-result" hidden aria-live="polite">
+      <div class="result-topline"><span>02 / SHIPMENT OVERVIEW</span><span class="result-source"><i></i> LIVE RESPONSE</span></div>
+      <div class="result-card">
+        <div class="result-heading">
+          <div><p class="mini-kicker">NUMER PRZESYŁKI</p><h2 id="result-number">—</h2></div>
+          <div class="result-heading-actions">
+            <button id="copy-number" class="icon-action" type="button" aria-label="Kopiuj numer" title="Kopiuj numer">⧉</button>
+            <span id="result-status" class="status-chip">Sprawdzanie</span>
+          </div>
+        </div>
+        <div class="result-grid">
+          <div class="result-stat carrier-stat">
+            <span>PRZEWOŹNIK</span><strong id="carrier-name">—</strong><a id="carrier-homepage" href="#" target="_blank" rel="noreferrer" hidden>Strona przewoźnika ↗</a>
+          </div>
+          <div class="result-stat">
+            <span>OSTATNIA AKTUALIZACJA</span><strong id="last-update">—</strong><small id="sync-state">Dane z 17TRACK</small>
+          </div>
+          <div class="result-stat">
+            <span>PRZEWIDYWANA DOSTAWA</span><strong id="delivery-window">Brak danych</strong><small id="delivery-source">Termin zależy od przewoźnika</small>
+          </div>
+        </div>
+        <div class="progress-section">
+          <div class="progress-caption"><span>POSTĘP PRZESYŁKI</span><strong id="progress-label">W trakcie</strong></div>
+          <div class="progress-line"><span id="progress-fill"></span></div>
+          <div class="progress-steps" id="progress-steps">
+            <span data-step="0">Informacja</span><span data-step="1">Odebrana</span><span data-step="2">W drodze</span><span data-step="3">Doręczenie</span><span data-step="4">Dostarczona</span>
+          </div>
+        </div>
+        <div id="provider-notices" class="provider-notices"></div>
+        <div class="events-heading"><div><p class="mini-kicker">03 / TRACKING HISTORY</p><h3>Historia przesyłki</h3></div><span id="events-count">0 zdarzeń</span></div>
+        <div id="tracking-events" class="tracking-events"></div>
+      </div>
+      <div class="result-bottom"><span>Źródło danych: 17TRACK · przewoźnik może aktualizować status z opóźnieniem.</span><button id="check-again" type="button">Sprawdź ponownie <span>↻</span></button></div>
+    </section>
+
+    <section class="history-section" id="history-section" hidden>
+      <div class="history-heading"><div><p class="mini-kicker">LOCAL HISTORY</p><h2>Ostatnio sprawdzane</h2></div><button id="clear-history" type="button">Wyczyść</button></div>
+      <div id="tracking-history" class="history-list"></div>
+    </section>
+
+    <section class="info-strip">
+      <div class="info-icon">✳</div>
+      <div><strong>Nie musisz znać przewoźnika.</strong><p>17TRACK próbuje dopasować numer do obsługiwanej firmy automatycznie. Jeśli numer nie zostanie rozpoznany, spróbuj ponownie później lub sprawdź go na stronie przewoźnika.</p></div>
+      <a href="https://www.17track.net/" target="_blank" rel="noreferrer">17TRACK ↗</a>
+    </section>
+  </main>
+
+  <footer class="track-footer"><a href="/">← Wróć do NOVYDEV</a><span>BUILT WITH CURIOSITY <b>✳</b> © <span id="footer-year">2026</span></span></footer>
+  <script src="/tracking.js?v=1" defer></script>
+</body>
+</html>

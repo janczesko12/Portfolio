@@ -29,5 +29,10 @@
       "source": "/gra/:path*",
       "destination": "https://huntly-janczesko12s-projects.vercel.app/:path*"
     }
-  ]
+  ],
+  "functions": {
+    "api/track17.js": {
+      "maxDuration": 40
+    }
+  }
 }

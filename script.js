@@ -87,7 +87,7 @@ const portfolio = {
 
 const translations = {
   pl:{
-    navAbout:"O mnie",navProjects:"Projekty",navStack:"Stack",navContact:"Kontakt",navNewsletter:"Newsletter",
+    navAbout:"O mnie",navProjects:"Projekty",navTracking:"Śledzenie paczek",navStack:"Stack",navContact:"Kontakt",navNewsletter:"Newsletter",
     heroEyebrow:"portfolio / 2026",heroTitle:"Buduję <em>cyfrowe rzeczy</em>, które mają sens.",
     heroLead:"Aplikacje, automatyzacje, projekty AI i małe narzędzia rozwiązujące konkretne problemy.<br>Od pomysłu do działającego produktu.",
     heroProjects:"Zobacz projekty <span>↗</span>",heroContact:"Kontakt",
@@ -109,7 +109,7 @@ const translations = {
     modalPreparing:"Link w przygotowaniu",newsletterKicker:"07 / NEWSLETTER",newsletterTitle:"Nowe projekty.<br><em>Prosto na maila.</em>",newsletterDescription:"Od czasu do czasu wyślę krótką aktualizację o nowych projektach, aplikacjach i eksperymentach. Bez spamu.",newsletterEmailLabel:"Twój adres e-mail",newsletterConsent:"Zgadzam się na zapis mojego adresu e-mail i otrzymywanie informacji o nowych projektach NovyDev.",newsletterPrivacy:"Adres będzie przechowywany w bazie newslettera. Wypisanie lub prośbę o usunięcie danych możesz wysłać na e-mail kontaktowy.",newsletterSubmit:"Dołącz do newslettera",ratingsKicker:"06 / OCENA",ratingsTitle:"Jak oceniasz moje portfolio?",ratingsDescription:"Zostaw ocenę i krótką opinię. Każda ocena trafia do mojego podglądu.",ratingsVotes:"ocen",ratingsDashboard:"Podgląd wszystkich ocen ↗",ratingsChoose:"Wybierz ocenę 1–5",ratingsOpinion:"Opinia (opcjonalnie)",ratingsSubmit:"Wyślij ocenę",easterHint:"* sprawdź easter egg <kbd>↑ ↑ ↓ ↓ ← → ← → B A</kbd>",footerMade:"zrobione z kodu ✦"
   },
   en:{
-    navAbout:"About",navProjects:"Projects",navStack:"Stack",navContact:"Contact",navNewsletter:"Newsletter",
+    navAbout:"About",navProjects:"Projects",navTracking:"Track a package",navStack:"Stack",navContact:"Contact",navNewsletter:"Newsletter",
     heroEyebrow:"portfolio / 2026",heroTitle:"I build <em>digital things</em> that make sense.",
     heroLead:"Apps, automations, AI projects and small tools that solve concrete problems.<br>From idea to working product.",
     heroProjects:"See projects <span>↗</span>",heroContact:"Contact",
